@@ -1,0 +1,30 @@
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: insights-kyma
+spec:
+  generators:
+    - list:
+        elements:
+          - tier: dev
+          - tier: test
+          - tier: prod
+  template:
+    metadata:
+      name: "insights-kyma-{{tier}}"
+    spec:
+      destination:
+        name: ''
+        namespace: "sf-0f2308c9-4d59-4341-b5ff-12aa977c4ab6"
+        server: "https://kubernetes.default.svc"
+      project: default
+      source:
+        path: insights-kyma/insights-apps
+        repoURL: "https://github.tools.sap/intelligent-insights/i2-infra"
+        targetRevision: "main"
+        helm:
+          valueFiles:
+            - "values-{{tier}}.yaml"
+      syncPolicy:
+        automated:
+          selfHeal: true
